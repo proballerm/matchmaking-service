@@ -17,6 +17,16 @@ return tostring(next_value)
 """
 
 
+COUNTERS = (
+    "total_enqueues",
+    "total_matches",
+    "sla_forced_matches",
+    "failed_claims",
+    "late_no_opponent",
+    "late_processing",
+)
+
+
 class StateStore(Protocol):
     def get_threshold(self) -> float: ...
     def adapt_threshold(self, avg_wait_time: float) -> float: ...
@@ -38,11 +48,7 @@ class InMemoryStateStore:
         self.max_threshold = max_threshold
         self.target_avg_wait = target_avg_wait
         self.adapt_rate = adapt_rate
-        self.counters = {
-            "total_enqueues": 0.0,
-            "total_matches": 0.0,
-            "sla_forced_matches": 0.0,
-        }
+        self.counters = dict.fromkeys(COUNTERS, 0.0)
 
     def get_threshold(self) -> float:
         return float(self.current_threshold)
@@ -104,12 +110,5 @@ class RedisStateStore:
         self.client.hincrby(self.state_key, field, amount)
 
     def get_metrics(self) -> Dict[str, float]:
-        values = self.client.hmget(
-            self.state_key,
-            ["total_enqueues", "total_matches", "sla_forced_matches"],
-        )
-        return {
-            "total_enqueues": float(values[0] or 0),
-            "total_matches": float(values[1] or 0),
-            "sla_forced_matches": float(values[2] or 0),
-        }
+        values = self.client.hmget(self.state_key, COUNTERS)
+        return {field: float(value or 0) for field, value in zip(COUNTERS, values)}

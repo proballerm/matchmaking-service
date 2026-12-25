@@ -1,0 +1,13 @@
+{
+  "enqueued": 84410,
+  "matches": 42202,
+  "queued": 6,
+  "left_queue": 0,
+  "unaccounted_players": 0,
+  "finished_players_with_another_match": 0,
+  "undelivered_matches": 247,
+  "failed_claims": 12886,
+  "forced_matches": 0,
+  "late_no_opponent": 0,
+  "late_processing": 0
+}

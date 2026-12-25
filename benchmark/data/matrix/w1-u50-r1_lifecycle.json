@@ -1,0 +1,37 @@
+{
+  "players": 5076,
+  "players_matched": 5027,
+  "players_timed_out": 0,
+  "still_waiting_at_end": 49,
+  "longest_unfinished_wait_s": 1.9140981230000307,
+  "completion_rate": 1.0,
+  "timeout_rate": 0.0,
+  "acknowledged": 5026,
+  "acknowledgement_failures": 0,
+  "duplicate_assignments": 0,
+  "matches": 2514,
+  "matches_per_second": 20.949522278267033,
+  "forced_match_rate": 0.0,
+  "average_rating_difference": 24.08154335719968,
+  "queue_wait_s": {
+    "average": 1.133475492476824,
+    "p50": 1.0251948180000454,
+    "p95": 1.9634541070001887,
+    "p99": 2.110342567000089,
+    "max": 3.4800975939999717
+  },
+  "server_wait_s": {
+    "average": 1.024941569922419,
+    "p50": 0.931169,
+    "p95": 1.857083,
+    "p99": 1.949769,
+    "max": 3.378708
+  },
+  "discovery_delay_s": {
+    "average": 0.10853522578078377,
+    "p50": 0.090702,
+    "p95": 0.268543,
+    "p99": 0.406309,
+    "max": 0.677731
+  }
+}

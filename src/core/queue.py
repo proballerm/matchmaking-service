@@ -51,3 +51,6 @@ class MatchmakingQueue:
 
     def size(self) -> int:
         return len(self._entries)
+
+    def count_joined_by(self, moment: datetime) -> int:
+        return sum(entry.join_time <= moment for entry in self._entries)

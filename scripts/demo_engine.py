@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from core.engine import MatchmakingEngine
 
-engine = MatchmakingEngine()
+engine = MatchmakingEngine(legacy_history=100)
 
 now = datetime.now(timezone.utc)
 

@@ -1,39 +1,53 @@
 import asyncio
+import logging
 import os
+import time
 from dataclasses import asdict
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from redis.exceptions import RedisError
 
 from api.observability import install_observability
 from core.engine import MatchmakingEngine
 from core.match_store import RedisMatchStore
+from core.matcher import Matchmaker
 from core.redis_queue import RedisMatchmakingQueue
 from core.state_store import RedisStateStore
 
+logger = logging.getLogger(__name__)
 app = FastAPI(title="Matchmaking Service")
 
 
 def build_engine() -> MatchmakingEngine:
+    matchmaker = Matchmaker(
+        policy=os.getenv("MATCHMAKING_POLICY", "adaptive"),
+        max_failed_claims=int(os.getenv("MAX_FAILED_CLAIMS_PER_TICK", "25")),
+    )
+    legacy_history = int(os.getenv("LEGACY_MATCH_HISTORY", "0"))
+
     redis_url = os.getenv("REDIS_URL")
     if not redis_url:
-        return MatchmakingEngine()
+        return MatchmakingEngine(matchmaker=matchmaker, legacy_history=legacy_history)
 
     namespace = os.getenv("REDIS_NAMESPACE", "matchmaking")
     queue = RedisMatchmakingQueue.from_url(redis_url, namespace=namespace)
     match_store = RedisMatchStore(queue.client, namespace=namespace)
     state_store = RedisStateStore(queue.client, namespace=namespace)
     return MatchmakingEngine(
+        matchmaker=matchmaker,
         queue=queue,
         match_store=match_store,
         state_store=state_store,
+        legacy_history=legacy_history,
     )
 
 
 engine = build_engine()
-install_observability(app, engine.get_metrics)
+observe_tick = install_observability(app, lambda: engine.get_metrics())
 
 TICK_INTERVAL_SECONDS = float(os.getenv("TICK_INTERVAL_SECONDS", "1.0"))
 ENABLE_BACKGROUND_TICK = os.getenv("ENABLE_BACKGROUND_TICK", "1") == "1"
@@ -79,9 +93,11 @@ async def tick_loop() -> None:
     while not stop_event.is_set():
         try:
             async with lock:
+                started = time.perf_counter()
                 engine.run_matchmaking_once(utcnow())
+                observe_tick(time.perf_counter() - started)
         except Exception as exc:
-            print(f"[tick_loop] error: {exc}")
+            logger.error("matchmaking tick failed, retrying: %s", exc)
         await asyncio.sleep(TICK_INTERVAL_SECONDS)
 
 
@@ -105,6 +121,16 @@ async def on_shutdown() -> None:
             pass
 
 
+@app.exception_handler(RedisError)
+async def storage_unavailable(_request: Request, exc: RedisError) -> JSONResponse:
+    logger.error("storage error: %s", exc)
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "matchmaking storage unavailable"},
+        headers={"Retry-After": "1"},
+    )
+
+
 @app.get("/")
 async def root():
     return {
@@ -118,6 +144,7 @@ async def root():
 
 @app.get("/health")
 async def health():
+    engine.queue.size()  # Raises, and so answers 503, when Redis is unreachable.
     return {"ok": True, "queue_backend": "redis" if os.getenv("REDIS_URL") else "memory"}
 
 
@@ -168,6 +195,11 @@ async def acknowledge_player_match(player_id: str, req: AcknowledgeMatchRequest)
 @app.get("/matches")
 async def matches():
     """Legacy process-local feed. Prefer /players/{player_id}/matches."""
+    if not engine.legacy_enabled:
+        raise HTTPException(
+            status_code=410,
+            detail="legacy feed is disabled, set LEGACY_MATCH_HISTORY to enable it",
+        )
     async with lock:
         out = engine.get_and_clear_matches()
     return {"matches": [asdict(match) for match in out]}

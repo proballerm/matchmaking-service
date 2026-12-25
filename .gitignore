@@ -12,3 +12,5 @@ build/
 *.egg-info/
 .DS_Store
 benchmark/results/
+# Written by every load test, far too large to publish.
+*_players.csv
