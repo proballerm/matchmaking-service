@@ -102,6 +102,8 @@ class InMemoryMatchStore:
             return False
 
         inbox.remove(match_id)
+        if not inbox:
+            del self._inboxes[player_id]
         remaining = self._remaining_acknowledgements.get(match_id, 1) - 1
         if remaining <= 0:
             self._remaining_acknowledgements.pop(match_id, None)

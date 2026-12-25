@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List
 
 from core.models import Player
@@ -36,7 +36,7 @@ class MatchmakingSimulator:
         self.sla_forced_matches = 0
 
     def run(self) -> None:
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
         current_time = start_time
         end_time = start_time + timedelta(seconds=self.duration)
 
@@ -57,7 +57,7 @@ class MatchmakingSimulator:
             ):
                 pid, arrival_time, rating = arrivals[arrival_index]
                 self.players[pid] = Player(pid, rating, arrival_time)
-                self.queue.add_player(pid, rating)
+                self.queue.add_player(pid, rating, arrival_time)
                 self.join_times[pid] = arrival_time
                 arrival_index += 1
 

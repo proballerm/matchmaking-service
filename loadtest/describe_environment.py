@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import subprocess
 from datetime import datetime, timezone
@@ -44,6 +45,7 @@ def main() -> None:
     environment = {
         "started_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "commit": run("git", "rev-parse", "HEAD"),
+        "api_image": os.getenv("API_IMAGE", "built from this commit"),
         "uncommitted_changes": bool(run("git", "status", "--porcelain", "--untracked-files=no")),
         "cpu": cpu_model(),
         "cpu_cores": psutil.cpu_count(),
