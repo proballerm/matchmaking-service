@@ -8,6 +8,7 @@
       "title": "Queue Depth",
       "id": 1,
       "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
       "targets": [{"expr": "matchmaking_queue_depth", "refId": "A"}]
     },
     {
@@ -15,6 +16,7 @@
       "title": "Current Rating Threshold",
       "id": 2,
       "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
       "targets": [{"expr": "matchmaking_current_threshold", "refId": "A"}]
     },
     {
@@ -22,14 +24,15 @@
       "title": "Total Matches",
       "id": 3,
       "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
       "targets": [{"expr": "matchmaking_total_matches", "refId": "A"}]
     },
     {
       "type": "stat",
-      "title": "SLA-Forced Percentage",
+      "title": "Forced Matches (Past 20 s)",
       "id": 4,
       "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
-      "fieldConfig": {"defaults": {"unit": "percent"}, "overrides": []},
+      "fieldConfig": {"defaults": {"unit": "percent", "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
       "targets": [{"expr": "matchmaking_sla_forced_percentage", "refId": "A"}]
     },
     {
@@ -48,8 +51,8 @@
       "id": 6,
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
       "targets": [
-        {"expr": "rate(matchmaking_total_matches[1m])", "legendFormat": "matches/sec", "refId": "A"},
-        {"expr": "rate(matchmaking_sla_forced_matches[1m])", "legendFormat": "sla matches/sec", "refId": "B"}
+        {"expr": "deriv(matchmaking_total_matches[1m])", "legendFormat": "matches/sec", "refId": "A"},
+        {"expr": "deriv(matchmaking_sla_forced_matches[1m])", "legendFormat": "forced matches/sec", "refId": "B"}
       ]
     },
     {
@@ -81,6 +84,30 @@
           "expr": "sum(rate(matchmaking_http_requests_total{status=~\"5..\"}[1m]))",
           "legendFormat": "5xx/sec",
           "refId": "B"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Overdue Players and Failed Claims",
+      "id": 9,
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+      "targets": [
+        {"expr": "matchmaking_overdue_waiting", "legendFormat": "waiting over 20 s", "refId": "A"},
+        {"expr": "deriv(matchmaking_failed_claims[1m])", "legendFormat": "failed claims/sec", "refId": "B"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Matchmaking Tick Duration",
+      "id": 10,
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "targets": [
+        {
+          "expr": "sum(rate(matchmaking_tick_duration_seconds_sum[1m])) / sum(rate(matchmaking_tick_duration_seconds_count[1m]))",
+          "legendFormat": "average",
+          "refId": "A"
         }
       ]
     }

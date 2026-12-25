@@ -1,0 +1,66 @@
+[
+  {
+    "scenario": "crowded",
+    "players": 100,
+    "median_ms": 10.489139000014802,
+    "min_ms": 10.306977000027473,
+    "max_ms": 11.975768999946013,
+    "matches": 48
+  },
+  {
+    "scenario": "crowded",
+    "players": 500,
+    "median_ms": 48.860608000040884,
+    "min_ms": 46.8519839999999,
+    "max_ms": 50.890776999949594,
+    "matches": 248
+  },
+  {
+    "scenario": "crowded",
+    "players": 1000,
+    "median_ms": 93.97882799999024,
+    "min_ms": 91.49782999998024,
+    "max_ms": 96.70858900005896,
+    "matches": 499
+  },
+  {
+    "scenario": "crowded",
+    "players": 5000,
+    "median_ms": 488.65187500007323,
+    "min_ms": 479.20580599998175,
+    "max_ms": 490.78116400005456,
+    "matches": 2498
+  },
+  {
+    "scenario": "overdue",
+    "players": 100,
+    "median_ms": 32.156154999938735,
+    "min_ms": 31.389458999910858,
+    "max_ms": 33.830809999926714,
+    "matches": 50
+  },
+  {
+    "scenario": "overdue",
+    "players": 500,
+    "median_ms": 446.94878300003893,
+    "min_ms": 442.10811100003866,
+    "max_ms": 459.2640980000624,
+    "matches": 250
+  },
+  {
+    "scenario": "overdue",
+    "players": 1000,
+    "median_ms": 1267.4239480001006,
+    "min_ms": 1228.5915349998504,
+    "max_ms": 1291.6962409999542,
+    "matches": 500
+  },
+  {
+    "scenario": "overdue",
+    "players": 5000,
+    "median_ms": 27125.155181000082,
+    "min_ms": 26804.234723000038,
+    "max_ms": 27721.676737000053,
+    "matches": 2500
+  }
+]

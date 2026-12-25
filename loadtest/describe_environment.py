@@ -8,6 +8,7 @@ import os
 import platform
 import subprocess
 from datetime import datetime, timezone
+from importlib.metadata import version
 from pathlib import Path
 from typing import Optional
 
@@ -52,7 +53,7 @@ def main() -> None:
         "memory_gib": round(psutil.virtual_memory().total / 2**30, 1),
         "operating_system": operating_system(),
         "python": platform.python_version(),
-        "locust": run("locust", "--version"),
+        "locust": version("locust"),
         "docker": run("docker", "version", "--format", "{{.Server.Version}}"),
         "container_limits": "none",
         "redis": "redis:7-alpine, append-only file on, same host",

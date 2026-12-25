@@ -1,0 +1,101 @@
+{
+  "generated_at_utc": "2026-12-25T03:32:23.491513+00:00",
+  "scenario": {
+    "users": 200,
+    "spawn_rate_users_per_second": 50.0,
+    "run_time": "8m"
+  },
+  "results": {
+    "peak_users": 200,
+    "requests": 579814,
+    "failures": 0,
+    "failure_rate": 0.0,
+    "requests_per_second": 1207.8948864608114,
+    "median_response_ms": 38.0,
+    "average_response_ms": 61.455609994964334,
+    "min_response_ms": 0.7035580001684139,
+    "max_response_ms": 362.96362499979296,
+    "p95_response_ms": 170.0,
+    "p99_response_ms": 200.0
+  },
+  "resources": {
+    "api": {
+      "average_cpu_percent": 90.07041666666667,
+      "peak_cpu_percent": 95.5,
+      "first_memory_mib": 44.7,
+      "last_memory_mib": 50.7,
+      "peak_memory_mib": 50.7
+    },
+    "redis": {
+      "average_cpu_percent": 7.078333333333333,
+      "peak_cpu_percent": 11.2,
+      "first_memory_mib": 4.1,
+      "last_memory_mib": 4.9,
+      "peak_memory_mib": 6.6
+    },
+    "host": {
+      "average_cpu_percent": 158.105,
+      "peak_cpu_percent": 171.6,
+      "first_memory_mib": 603.4,
+      "last_memory_mib": 755.2,
+      "peak_memory_mib": 762.2
+    },
+    "locust": {
+      "average_cpu_percent": 37.4765690376569,
+      "peak_cpu_percent": 88.1,
+      "first_memory_mib": 62.6,
+      "last_memory_mib": 194.8,
+      "peak_memory_mib": 194.8
+    }
+  },
+  "lifecycle": {
+    "players": 91183,
+    "players_matched": 91003,
+    "players_timed_out": 0,
+    "still_waiting_at_end": 180,
+    "longest_unfinished_wait_s": 1.0618634829997973,
+    "completion_rate": 1.0,
+    "timeout_rate": 0.0,
+    "acknowledged": 90997,
+    "acknowledgement_failures": 0,
+    "duplicate_assignments": 0,
+    "matches": 45502,
+    "matches_per_second": 94.79190881362496,
+    "forced_match_rate": 0.0,
+    "average_rating_difference": 24.244736495099115,
+    "queue_wait_s": {
+      "average": 0.7851906372144432,
+      "p50": 0.7511644350006463,
+      "p95": 1.1143531929992605,
+      "p99": 1.6897786610006733,
+      "max": 2.3109173299999384
+    },
+    "server_wait_s": {
+      "average": 0.592455566332978,
+      "p50": 0.561001,
+      "p95": 0.756284,
+      "p99": 1.493833,
+      "max": 1.622264
+    },
+    "discovery_delay_s": {
+      "average": 0.1927361936749338,
+      "p50": 0.175376,
+      "p95": 0.436928,
+      "p99": 0.568945,
+      "max": 1.214062
+    }
+  },
+  "audit": {
+    "enqueued": 91197,
+    "matches": 45596,
+    "queued": 5,
+    "left_queue": 0,
+    "unaccounted_players": 0,
+    "finished_players_with_another_match": 0,
+    "undelivered_matches": 95,
+    "failed_claims": 0,
+    "forced_matches": 0,
+    "late_no_opponent": 0,
+    "late_processing": 0
+  }
+}

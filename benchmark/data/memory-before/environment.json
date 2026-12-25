@@ -1,0 +1,15 @@
+{
+  "started_at_utc": "2026-12-25T03:15:52+00:00",
+  "commit": "99fa686ee22f02913786ed4107e762387e8c664c",
+  "api_image": "matchmaking-api:d79b2a9",
+  "uncommitted_changes": false,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu_cores": 4,
+  "memory_gib": 15.7,
+  "operating_system": "Ubuntu 24.04.5 LTS, 6.18.44-fc-v5705",
+  "python": "3.12.3",
+  "locust": "2.48.0",
+  "docker": "29.10.2",
+  "container_limits": "none",
+  "redis": "redis:7-alpine, append-only file on, same host"
+}
