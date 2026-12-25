@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from redis.exceptions import ConnectionError as RedisConnectionError
 
 from api.observability import install_observability
 
@@ -44,3 +45,28 @@ def test_collector_reads_fresh_shared_state_on_each_scrape():
     assert "matchmaking_queue_depth 1.0" in client.get("/prometheus").text
     values["queue_depth"] = 7.0
     assert "matchmaking_queue_depth 7.0" in client.get("/prometheus").text
+
+
+def test_scrape_survives_a_storage_outage():
+    app = FastAPI()
+
+    def unavailable():
+        raise RedisConnectionError("down")
+
+    install_observability(app, unavailable)
+
+    response = TestClient(app).get("/prometheus")
+
+    assert response.status_code == 200
+    assert "matchmaking_storage_up 0.0" in response.text
+    assert "matchmaking_queue_depth" not in response.text
+
+
+def test_tick_duration_is_exported():
+    app = FastAPI()
+    observe_tick = install_observability(app, lambda: {})
+
+    observe_tick(0.02)
+
+    body = TestClient(app).get("/prometheus").text
+    assert "matchmaking_tick_duration_seconds_count 1.0" in body
