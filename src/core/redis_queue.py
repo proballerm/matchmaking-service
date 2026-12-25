@@ -4,9 +4,13 @@ from datetime import datetime, timezone
 from typing import Iterable, List
 
 from redis import Redis
+from redis.backoff import NoBackoff
+from redis.retry import Retry
 
 from core.models import QueueEntry
 
+
+REDIS_TIMEOUT_SECONDS = 2.0
 
 CLAIM_PLAYERS_SCRIPT = """
 for index = 1, #ARGV do
@@ -31,7 +35,16 @@ class RedisMatchmakingQueue:
 
     @classmethod
     def from_url(cls, redis_url: str, namespace: str = "matchmaking") -> "RedisMatchmakingQueue":
-        client = Redis.from_url(redis_url, decode_responses=True)
+        # Calls run on the API event loop, so an unreachable Redis has to fail
+        # quickly. The single immediate retry replaces a connection that went
+        # stale while Redis restarted.
+        client = Redis.from_url(
+            redis_url,
+            decode_responses=True,
+            socket_connect_timeout=REDIS_TIMEOUT_SECONDS,
+            socket_timeout=REDIS_TIMEOUT_SECONDS,
+            retry=Retry(NoBackoff(), 1),
+        )
         client.ping()
         return cls(client, namespace)
 
@@ -107,6 +120,9 @@ class RedisMatchmakingQueue:
 
     def size(self) -> int:
         return int(self.client.zcard(self.queue_key))
+
+    def count_joined_by(self, moment: datetime) -> int:
+        return int(self.client.zcount(self.queue_key, "-inf", moment.timestamp()))
 
     def contains(self, player_id: str) -> bool:
         return self.client.zscore(self.queue_key, player_id) is not None

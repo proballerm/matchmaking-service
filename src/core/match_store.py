@@ -58,6 +58,7 @@ def _serialize(match: MatchRecord) -> str:
 
 def _deserialize(payload: str) -> MatchRecord:
     data = json.loads(payload)
+    ratings = data.get("player_ratings")
     return MatchRecord(
         match_id=data["match_id"],
         player_ids=tuple(data["player_ids"]),
@@ -65,6 +66,7 @@ def _deserialize(payload: str) -> MatchRecord:
         rating_diff=float(data["rating_diff"]),
         sla_forced=bool(data["sla_forced"]),
         threshold_at_match=float(data["threshold_at_match"]),
+        player_ratings=tuple(ratings) if ratings else None,
     )
 
 

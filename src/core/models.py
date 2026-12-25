@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 import uuid
 
 
@@ -53,3 +53,4 @@ class MatchRecord:
     rating_diff: float
     sla_forced: bool
     threshold_at_match: float
+    player_ratings: Optional[Tuple[float, float]] = None

@@ -27,7 +27,7 @@ def test_enqueue_idempotent():
 def test_normal_match_within_threshold():
     clock = FakeClock(datetime(2026, 1, 1, tzinfo=timezone.utc))
     mm = Matchmaker(base_threshold=100.0)
-    engine = MatchmakingEngine(matchmaker=mm, now_fn=clock.now)
+    engine = MatchmakingEngine(matchmaker=mm, now_fn=clock.now, legacy_history=100)
 
     engine.enqueue_player("p1", 1000)
     engine.enqueue_player("p2", 1050)
@@ -84,3 +84,45 @@ def test_sla_does_not_affect_threshold():
     after = mm.current_threshold
 
     assert before == after
+
+
+def run_pairs(engine: MatchmakingEngine, count: int) -> None:
+    for index in range(count):
+        engine.enqueue_player(f"a{index}", 1000)
+        engine.enqueue_player(f"b{index}", 1000)
+        assert len(engine.run_matchmaking_once()) == 1
+
+
+def test_legacy_feed_is_disabled_by_default():
+    engine = MatchmakingEngine()
+    run_pairs(engine, 5)
+
+    assert engine.legacy_enabled is False
+    assert len(engine.created_matches) == 0
+
+
+def test_legacy_feed_keeps_only_the_newest_matches():
+    engine = MatchmakingEngine(legacy_history=3)
+    run_pairs(engine, 5)
+
+    kept = engine.get_and_clear_matches()
+    assert [match.player_ids for match in kept] == [("a2", "b2"), ("a3", "b3"), ("a4", "b4")]
+    assert engine.get_and_clear_matches() == []
+
+
+def test_match_record_carries_both_ratings():
+    engine = MatchmakingEngine()
+    engine.enqueue_player("p1", 1000)
+    engine.enqueue_player("p2", 1050)
+
+    (match,) = engine.run_matchmaking_once()
+
+    assert match.player_ratings == (1000, 1050)
+
+
+def test_dequeue_reports_whether_the_player_was_still_waiting():
+    engine = MatchmakingEngine()
+    engine.enqueue_player("p1", 1000)
+
+    assert engine.dequeue_player("p1") is True
+    assert engine.dequeue_player("p1") is False
